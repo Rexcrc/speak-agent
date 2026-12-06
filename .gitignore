@@ -1,0 +1,8 @@
+# runtime data
+*.log
+inbox.txt
+node_modules/
+
+# OS noise
+Thumbs.db
+.DS_Store
