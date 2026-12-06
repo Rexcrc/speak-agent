@@ -82,6 +82,21 @@ Left click the tray icon:
 - **Open folder**
 - **Exit**
 
+## Phone voice at the same time
+
+speak-agent knows nothing about the phone app: it only reads the agent's final answer on the PC.
+If you also use a mobile app that speaks replies (for example
+[OpenCode Mobile](https://getopencode.app), or any client with TTS), you will hear the same reply
+twice. **There is no integration between them**: they are two independent players over the same
+session.
+
+The only link is the switch:
+
+1. Left click the tray icon → **PC voice: Off** before using the phone's conversation mode.
+2. When you are done, **PC voice: On**.
+
+The state persists until you change it, so you do not have to mute on every reply.
+
 ## Uninstall
 
 ```powershell

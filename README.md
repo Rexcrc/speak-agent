@@ -84,6 +84,21 @@ Clic izquierdo en el icono de la bandeja:
 - **Abrir carpeta**
 - **Salir**
 
+## Voz en el teléfono a la vez
+
+speak-agent no sabe nada de la app del teléfono: solo lee la respuesta final del agente en la PC.
+Si además usas una app móvil que lee las respuestas en voz alta (por ejemplo
+[OpenCode Mobile](https://getopencode.app), o cualquier cliente con TTS), vas a oír la misma
+respuesta dos veces. **No hay integración entre las dos**: son dos reproductores independientes
+sobre la misma sesión.
+
+Lo único que las conecta es el interruptor:
+
+1. Clic en el icono → **Voz PC: Apagada** antes de usar el modo conversación del teléfono.
+2. Al terminar, **Voz PC: Encendida**.
+
+El estado persiste hasta que lo cambies, así que no hay que apagarlo en cada respuesta.
+
 ## Desinstalar
 
 ```powershell
