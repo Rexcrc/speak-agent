@@ -1,91 +1,94 @@
 # speak-agent
 
-Tray text-to-speech for AI agent harnesses on Windows.
+[English](README.en.md) · **Español**
 
-It reads the agent's **final answer** aloud, with a tray icon to pause, stop, or repeat.
-Works automatically with **OpenCode**, and with **any harness** that can call a small script.
+Texto a voz en la bandeja del sistema para harnesses de agentes de IA en Windows.
 
-## Features
+Lee en voz alta la **respuesta final** del agente, con un icono en la bandeja para pausar,
+parar o repetir. Funciona automáticamente con **OpenCode** y con **cualquier harness**
+que pueda llamar a un script.
 
-- Speaker tray icon (next to Bluetooth) with **Pause / Resume / Stop / Repeat**.
-- Reads only the final answer: no reasoning, no code blocks.
-- Waits a moment so the text is on screen before the audio starts.
-- Ignores duplicate writes, so it never reads the same answer twice.
-- Autostarts with Windows.
-- Voice: automatic Spanish voice (Microsoft Sabina if installed), configurable.
-- No API keys, no cloud, no telemetry.
+## Características
 
-## Requirements
+- Icono de altavoz en la bandeja (junto al Bluetooth) con **Pausa / Seguir / Parar / Repetir**.
+- Lee solo la respuesta final: sin razonamiento, sin bloques de código.
+- Espera un momento para que el texto aparezca antes que el audio.
+- Ignora escrituras duplicadas: nunca lee dos veces la misma respuesta.
+- Arranca con Windows.
+- Voz en español automática (Microsoft Sabina si está instalada), configurable.
+- Sin claves de API, sin nube, sin telemetría.
+
+## Requisitos
 
 - Windows 10/11
-- PowerShell 5.1 (built in)
-- Node.js 22+ only for the OpenCode adapter (OpenCode ships its own Node)
+- PowerShell 5.1 (incluido)
+- Node.js 22+ solo para el adaptador de OpenCode (OpenCode trae su propio Node)
 
-## Install
+## Instalación
 
 ```powershell
-git clone https://github.com/<you>/speak-agent.git
+git clone https://github.com/Rexcrc/speak-agent.git
 cd speak-agent
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-The installer creates the startup shortcuts, a global `speak` command, and starts the
-tray plus the OpenCode adapter.
+El instalador crea los accesos de inicio, el comando global `speak` y arranca la bandeja
+más el adaptador de OpenCode.
 
-## How it works
+## Cómo funciona
 
 ```
-adapter  ->  inbox.txt  ->  tray (SAPI)  ->  speakers
+adaptador  ->  inbox.txt  ->  bandeja (SAPI)  ->  altavoces
 ```
 
-- `src/tray.ps1` owns the voice and the tray menu.
-- Any adapter writes the text to the inbox file; the tray speaks it.
-- Default inbox: `%LOCALAPPDATA%\speak-agent\inbox.txt`
+- `src/tray.ps1` controla la voz y el menú de la bandeja.
+- Cualquier adaptador escribe el texto en el archivo inbox; la bandeja lo lee.
+- Inbox por defecto: `%LOCALAPPDATA%\speak-agent\inbox.txt`
 - Logs: `%LOCALAPPDATA%\speak-agent\logs\`
 
-## Adapters
+## Adaptadores
 
-### OpenCode (automatic, zero tokens)
+### OpenCode (automático, cero tokens)
 
-`adapters/opencode/opencode-watch.js` reads the last finished message from OpenCode's
-own SQLite database and feeds the inbox. The model does not pay tokens to repeat itself.
+`adapters/opencode/opencode-watch.js` lee el último mensaje terminado de la base SQLite
+de OpenCode y lo escribe en el inbox. El modelo no gasta tokens repitiéndose.
 
 ```powershell
 node --no-warnings adapters/opencode/opencode-watch.js
 ```
 
-Override the database with `OPENCODE_DB` if yours is elsewhere.
+Cambia la base con `OPENCODE_DB` si la tuya está en otro sitio.
 
-### Any harness (one line)
+### Cualquier harness (una línea)
 
-Call `speak` with the final text:
+Llama a `speak` con el texto final:
 
 ```powershell
-speak "Build finished."
-Get-Content .\answer.md | speak
-speak -File .\answer.md
+speak "Compilación terminada."
+Get-Content .\respuesta.md | speak
+speak -File .\respuesta.md
 ```
 
-The installer puts `speak.cmd` on your user `PATH`.
+El instalador pone `speak.cmd` en tu `PATH` de usuario.
 
-## Pause / stop
+## Pausa / parar
 
-Left click the tray icon:
+Clic izquierdo en el icono de la bandeja:
 
-- **Pause / Resume**
-- **Stop**
-- **Repeat last**
-- **Open folder**
-- **Exit**
+- **Pausa / Seguir**
+- **Parar**
+- **Repetir última**
+- **Abrir carpeta**
+- **Salir**
 
-## Uninstall
+## Desinstalar
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
 ```
 
-Add `-Purge` to also delete `%LOCALAPPDATA%\speak-agent`.
+Añade `-Purge` para borrar también `%LOCALAPPDATA%\speak-agent`.
 
-## License
+## Licencia
 
-MIT. See [LICENSE](LICENSE).
+MIT. Ver [LICENSE](LICENSE).
