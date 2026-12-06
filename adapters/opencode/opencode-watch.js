@@ -59,17 +59,38 @@ function latestIdle() {
   ).get();
 }
 
+function textFromParts(messageId) {
+  let rows;
+  try {
+    rows = getDb().prepare(
+      "SELECT data FROM session_part WHERE message_id = ? AND type = 'text' ORDER BY ordinal"
+    ).all(messageId);
+  } catch { return ''; }
+  let out = '';
+  for (const r of rows) {
+    try {
+      const p = JSON.parse(r.data);
+      if (p.text) out += (out ? '\n' : '') + p.text;
+    } catch {}
+  }
+  return out;
+}
+
 function lastTextBefore(sessionId, seq) {
   const rows = getDb().prepare(
-    "SELECT seq, data FROM session_message " +
+    "SELECT id, seq, data FROM session_message " +
     "WHERE session_id = ? AND type = 'assistant' AND seq < ? " +
     "ORDER BY seq DESC LIMIT 40"
   ).all(sessionId, seq);
   for (const r of rows) {
     let msg;
     try { msg = JSON.parse(r.data); } catch { continue; }
-    if (!msg.content || !msg.time || !msg.time.completed) continue;
-    const raw = msg.content.filter(p => p.type === 'text' && p.text).map(p => p.text).join('\n');
+    if (!msg.time || !msg.time.completed) continue;
+    let raw = '';
+    if (Array.isArray(msg.content)) {
+      raw = msg.content.filter(p => p.type === 'text' && p.text).map(p => p.text).join('\n');
+    }
+    if (!raw) raw = textFromParts(r.id);
     const t = clean(raw);
     if (t) return t;
   }
