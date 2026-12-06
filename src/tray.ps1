@@ -18,6 +18,15 @@ function Write-Log($m) {
     try { Add-Content -LiteralPath $script:log -Value ('{0:HH:mm:ss} {1}' -f (Get-Date), $m) -Encoding UTF8 } catch { }
 }
 Write-Log "START pid=$PID inbox=$script:inbox"
+[System.Windows.Forms.Application]::SetUnhandledExceptionMode([System.Windows.Forms.UnhandledExceptionMode]::CatchException)
+[System.Windows.Forms.Application]::add_ThreadException({
+    param($sender, $e)
+    Write-Log ("UI ERROR: " + $e.Exception.ToString())
+})
+AppDomain::CurrentDomain.add_UnhandledException({
+    param($sender, $e)
+    Write-Log ("FATAL: " + $e.ExceptionObject)
+})
 
 $script:synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $script:synth.Rate = 0
@@ -136,6 +145,8 @@ $itemMute.add_Click({
 })
 
 $itemExit.add_Click({
+    $r = [System.Windows.Forms.MessageBox]::Show('Cerrar speak-agent? La voz del PC dejara de funcionar hasta el proximo inicio.', 'speak-agent', [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
+    if ($r -ne [System.Windows.Forms.DialogResult]::Yes) { return }
     $timer.Stop()
     $notify.Visible = $false
     $notify.Dispose()
@@ -152,6 +163,7 @@ $notify.add_MouseClick({
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 500
 $timer.add_Tick({
+  try {
     if ($script:synth.State -eq 'Speaking') { $itemPlayPause.Text = 'Pausa' }
     elseif ($script:synth.State -eq 'Paused') { $itemPlayPause.Text = 'Seguir' }
 
@@ -203,6 +215,9 @@ $timer.add_Tick({
             }
         }
     }
+  } catch {
+    Write-Log ("TICK ERROR: " + $_.Exception.Message)
+  }
 })
 $timer.Start()
 
