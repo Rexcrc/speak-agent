@@ -97,6 +97,20 @@ The only link is the switch:
 
 The state persists until you change it, so you do not have to mute on every reply.
 
+## Update
+
+The repo is the source: the installer **copies nothing**, the launchers point at `src\`.
+Update the repo and you update what runs.
+
+```powershell
+cd speak-agent
+git pull
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+That restarts the tray with the new code. For the adapter, close and reopen
+`speak-agent opencode` (or sign out and back in). Nothing to reinstall separately.
+
 ## Uninstall
 
 ```powershell

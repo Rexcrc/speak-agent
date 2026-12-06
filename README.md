@@ -99,6 +99,20 @@ Lo único que las conecta es el interruptor:
 
 El estado persiste hasta que lo cambies, así que no hay que apagarlo en cada respuesta.
 
+## Actualizar
+
+El repo es la fuente: el instalador **no copia** archivos, los lanzadores apuntan a `src\`.
+Si actualizas el repo, actualizas lo que corre.
+
+```powershell
+cd speak-agent
+git pull
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+Eso reinicia el tray con el código nuevo. Para el adaptador, cierra y vuelve a abrir
+`speak-agent opencode` (o cierra sesión y entra). No hay nada que reinstalar aparte.
+
 ## Desinstalar
 
 ```powershell
