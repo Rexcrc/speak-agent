@@ -40,13 +40,18 @@ if ($userPath -notlike "*$binDir*") {
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $startup = [Environment]::GetFolderPath('Startup')
 
+# Hidden launcher (no console window)
+$trayVbs = Join-Path $dataDir 'tray.vbs'
+$trayVbsBody = "Set sh = CreateObject(`"WScript.Shell`")`r`nsh.Run `"powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"`"$repo\src\tray.ps1`"`"`", 0, False`r`n"
+Set-Content -LiteralPath $trayVbs -Value $trayVbsBody -Encoding ascii -NoNewline
+
 if (-not $NoStartup) {
     $ws = New-Object -ComObject WScript.Shell
 
     $lnkTray = $ws.CreateShortcut((Join-Path $startup 'speak-agent tray.lnk'))
-    $lnkTray.TargetPath = $ps
-    $lnkTray.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$repo\src\tray.ps1`""
-    $lnkTray.WorkingDirectory = $repo
+    $lnkTray.TargetPath = "$env:SystemRoot\System32\wscript.exe"
+    $lnkTray.Arguments = "`"$trayVbs`""
+    $lnkTray.WorkingDirectory = $dataDir
     $lnkTray.Description = 'speak-agent tray'
     $lnkTray.Save()
 
@@ -65,7 +70,7 @@ if (-not $NoStartup) {
 }
 
 if (-not $NoStart) {
-    Start-Process -FilePath $ps -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', (Join-Path $repo 'src\tray.ps1')) -WindowStyle Hidden
+    Start-Process -FilePath "$env:SystemRoot\System32\wscript.exe" -ArgumentList @("`"$trayVbs`"")
     if ($node) {
         Start-Process -FilePath 'wscript.exe' -ArgumentList @((Join-Path $dataDir 'opencode-watch.vbs')) -WindowStyle Hidden
     }
