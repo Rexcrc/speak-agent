@@ -33,6 +33,8 @@ try {
 
 $script:delaySeconds = if ($env:SPEAK_AGENT_DELAY) { [int]$env:SPEAK_AGENT_DELAY } else { 1 }
 $script:paused = $false
+$script:muteFile = Join-Path $dataDir 'muted.flag'
+$script:muted = Test-Path $script:muteFile
 $script:pending = $null
 $script:lastText = ''
 $script:lastSpoken = ''
@@ -69,6 +71,9 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $itemPlayPause = $menu.Items.Add('Pausa')
 $itemStop = $menu.Items.Add('Parar')
 $itemRepeat = $menu.Items.Add('Repetir ultima')
+[void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
+$itemMute = $menu.Items.Add('Voz PC: Encendida')
+if ($script:muted) { $itemMute.Text = 'Voz PC: Apagada' }
 [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
 $itemFolder = $menu.Items.Add('Abrir carpeta')
 $itemExit = $menu.Items.Add('Salir')
@@ -111,6 +116,25 @@ $itemRepeat.add_Click({
 
 $itemFolder.add_Click({ Start-Process explorer.exe $dataDir })
 
+$itemMute.add_Click({
+    $script:muted = -not $script:muted
+    try {
+        if ($script:muted) {
+            Set-Content -LiteralPath $script:muteFile -Value (Get-Date -Format 's') -Encoding UTF8
+            $script:synth.SpeakAsyncCancelAll()
+            $script:paused = $false
+            $script:pending = $null
+            $script:queued = $null
+            $script:speakAt = $null
+        } else {
+            Remove-Item -LiteralPath $script:muteFile -ErrorAction SilentlyContinue
+        }
+    } catch { Write-Log ("MUTE ERR " + $_.Exception.Message) }
+    $itemMute.Text = if ($script:muted) { 'Voz PC: Apagada' } else { 'Voz PC: Encendida' }
+    $notify.Text = if ($script:muted) { 'speak-agent (voz PC apagada)' } else { 'speak-agent' }
+    Write-Log ("MUTE " + $script:muted)
+})
+
 $itemExit.add_Click({
     $timer.Stop()
     $notify.Visible = $false
@@ -143,9 +167,13 @@ $timer.add_Tick({
                     Write-Log "SKIP DUPLICADO len=$($t.Length)"
                 } else {
                     $script:lastText = $t
-                    $script:queued = $t
-                    $script:speakAt = (Get-Date).AddSeconds($script:delaySeconds)
-                    Write-Log "QUEUED len=$($t.Length) espera=$($script:delaySeconds)s"
+                    if ($script:muted) {
+                        Write-Log "MUTED len=$($t.Length)"
+                    } else {
+                        $script:queued = $t
+                        $script:speakAt = (Get-Date).AddSeconds($script:delaySeconds)
+                        Write-Log "QUEUED len=$($t.Length) espera=$($script:delaySeconds)s"
+                    }
                 }
             }
         }
@@ -161,6 +189,9 @@ $timer.add_Tick({
             $t = $script:queued
             $script:queued = $null
             $script:speakAt = $null
+            if ($script:muted) {
+                Write-Log "MUTED DROP len=$($t.Length)"
+            } else {
             try {
                 $script:synth.SpeakAsyncCancelAll()
                 $script:synth.SpeakAsync($t)
@@ -168,6 +199,7 @@ $timer.add_Tick({
                 Write-Log "SPEAK len=$($t.Length)"
             } catch {
                 Write-Log ("SPEAK ERROR: " + $_.Exception.Message)
+            }
             }
         }
     }

@@ -77,6 +77,8 @@ Left click the tray icon:
 - **Pause / Resume**
 - **Stop**
 - **Repeat last**
+- **PC voice: On / Off** — mutes the PC persistently (handy when the phone already reads the
+  replies). Stored in `%LOCALAPPDATA%\speak-agent\muted.flag`; "Repeat last" still works while off.
 - **Open folder**
 - **Exit**
 

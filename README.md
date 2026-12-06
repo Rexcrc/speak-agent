@@ -78,6 +78,9 @@ Clic izquierdo en el icono de la bandeja:
 - **Pausa / Seguir**
 - **Parar**
 - **Repetir última**
+- **Voz PC: Encendida / Apagada** — silencia el PC de forma persistente (útil cuando el
+  teléfono ya lee las respuestas). Queda guardado en `%LOCALAPPDATA%\speak-agent\muted.flag`;
+  "Repetir última" sigue funcionando aunque esté apagada.
 - **Abrir carpeta**
 - **Salir**
 
